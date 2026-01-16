@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Milestones</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Custom styles if needed */
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="p-4 md:p-6 w-full max-w-7xl mx-auto">
+        
+        <!-- Header -->
+        <header class="mb-6 md:mb-8 md:flex md:justify-between md:items-end">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    Healthcare <span class="text-teal-600">Heroes</span>
+                </h1>
+                <p class="text-slate-500 text-sm mt-1">
+                    Celebrating service excellence this month.
+                </p>
+            </div>
+        </header>
+
+        <!-- Grid Container -->
+        <div id="employee-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <!-- Employee cards will be injected here by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        // Data State
+        const employees = [
+            { 
+                id: 1, 
+                name: "Maria Gonzalez", 
+                role: "Lead Nurse", 
+                dept: "Oncology", 
+                years: 10, 
+                color: "bg-purple-100 text-purple-700",
+                kudos: 24,
+                message: "A decade of compassion and dedication.",
+                recentActivity: "Helped train 3 new residents this week."
+            },
+            { 
+                id: 2, 
+                name: "Dr. James Chen", 
+                role: "Senior Tech", 
+                dept: "Radiology", 
+                years: 5, 
+                color: "bg-blue-100 text-blue-700",
+                kudos: 18,
+                message: "Precision and care in every scan.",
+                recentActivity: "Optimized the new MRI workflow."
+            },
+            { 
+                id: 3, 
+                name: "Sarah Smith", 
+                role: "Resident", 
+                dept: "Pediatrics", 
+                years: 1, 
+                color: "bg-green-100 text-green-700",
+                kudos: 42,
+                message: "Welcome to the 1-Year Club! 🧸",
+                recentActivity: "Organized the teddy bear drive."
+            },
+            { 
+                id: 4, 
+                name: "David Okafor", 
+                role: "Surgeon", 
+                dept: "Cardiology", 
+                years: 15, 
+                color: "bg-amber-100 text-amber-700",
+                kudos: 56,
+                message: "The heart of our surgical team.",
+                recentActivity: "Completed his 1000th procedure."
+            },
+            { 
+                id: 5, 
+                name: "Emily White", 
+                role: "Coordinator", 
+                dept: "Admin", 
+                years: 3, 
+                color: "bg-pink-100 text-pink-700",
+                kudos: 12,
+                message: "Keeping the chaos organized!",
+                recentActivity: "Revamped the patient portal."
+            }
+        ];
+
+        // Helper to get badge icon name based on years
+        function getBadgeIconName(years) {
+            if (years >= 10) return 'award';
+            if (years >= 5) return 'star';
+            return 'sparkles';
+        }
+
+        // Render Function
+        function renderGrid() {
+            const grid = document.getElementById('employee-grid');
+            grid.innerHTML = employees.map(emp => {
+                const badgeIcon = getBadgeIconName(emp.years);
+                const initials = emp.name.split(' ').map(n => n[0]).join('');
+                const blobColor = emp.color.split(' ')[0]; // Extract bg color class
+                const isKudosActive = emp.kudos > 0 ? 'fill-red-50 text-red-500' : '';
+
+                return `
+                <div class="group bg-white rounded-xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden flex flex-col h-full">
+                    
+                    <!-- Decorative Background Blob -->
+                    <div class="absolute -right-6 -top-6 w-20 h-20 rounded-full opacity-10 ${blobColor}"></div>
+
+                    <div class="flex gap-4 flex-grow relative z-10">
+                        <!-- Avatar Column -->
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-lg font-bold text-slate-400 shadow-inner">
+                                ${initials}
+                            </div>
+                        </div>
+
+                        <!-- Content Column -->
+                        <div class="flex-grow min-w-0 flex flex-col">
+                            <div class="flex justify-between items-start mb-1">
+                                <h3 class="text-base font-bold text-slate-900 truncate pr-2">
+                                    ${emp.name}
+                                </h3>
+                                <div class="flex-shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${emp.color}">
+                                    <i data-lucide="${badgeIcon}" class="w-3 h-3"></i>
+                                    ${emp.years}y
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-1 text-xs text-slate-500 mb-2">
+                                <i data-lucide="stethoscope" class="w-3 h-3"></i>
+                                <span class="truncate">${emp.role} • ${emp.dept}</span>
+                            </div>
+
+                            <p class="text-xs text-slate-600 italic leading-relaxed mb-3 flex-grow">
+                                "${emp.message}"
+                            </p>
+
+                            <!-- Actions Row -->
+                            <div class="flex items-center justify-between border-t border-slate-100 pt-3 mt-auto">
+                                <button 
+                                    onclick="handleKudos(${emp.id})"
+                                    class="flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-red-500 transition-colors active:scale-95 outline-none"
+                                >
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 transition-colors ${isKudosActive}"></i>
+                                    <span id="kudos-count-${emp.id}">${emp.kudos} Kudos</span>
+                                </button>
+
+                                <button class="flex items-center gap-1 text-xs font-bold text-teal-600 hover:text-teal-700 outline-none">
+                                    Send Note <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Initialize Icons
+            lucide.createIcons();
+        }
+
+        // Logic: Handle Kudos Click
+        function handleKudos(id) {
+            const empIndex = employees.findIndex(e => e.id === id);
+            if (empIndex !== -1) {
+                // Update Data
+                employees[empIndex].kudos += 1;
+                
+                // Update UI (Targeted update to avoid full re-render flickering)
+                const countSpan = document.getElementById(`kudos-count-${id}`);
+                const heartIcon = countSpan.previousElementSibling;
+                
+                if (countSpan) {
+                    countSpan.innerText = `${employees[empIndex].kudos} Kudos`;
+                    heartIcon.classList.add('fill-red-50', 'text-red-500');
+                }
+
+                // Show Notification
+                showNotification();
+            }
+        }
+
+        // Logic: Show Notification
+        function showNotification() {
+            const container = document.getElementById('notification-container');
+            const noteId = Date.now();
+            
+            const note = document.createElement('div');
+            note.className = "bg-slate-800 text-white px-4 py-2 rounded-full shadow-lg animate-bounce flex items-center gap-2 text-sm transition-opacity duration-500";
+            note.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-400"></i> Kudos Sent! ❤️`;
+            
+            container.appendChild(note);
+            lucide.createIcons(); // render icon in toast
+
+            // Remove after 2 seconds
+            setTimeout(() => {
+                note.classList.add('opacity-0');
+                setTimeout(() => note.remove(), 500); // Wait for fade out
+            }, 2000);
+        }
+
+        // Initial Render
+        window.onload = renderGrid;
+
+    </script>
+</body>
+</html>
